@@ -1,6 +1,7 @@
 package com.fleetkeeper.repository;
 
 import com.fleetkeeper.domain.Assignment;
+import com.fleetkeeper.domain.Vehicle;
 import java.time.LocalDate;
 import java.util.List;
 import org.springframework.data.jpa.repository.JpaRepository;
@@ -19,4 +20,13 @@ public interface AssignmentRepository extends JpaRepository<Assignment, Long> {
               and (a.endDate is null or a.endDate >= :date)
             """)
     boolean isDriving(Long driverId, Long vehicleId, LocalDate date);
+
+    @Query("""
+            select a.vehicle
+            from Assignment a
+            where a.driver.id = :driverId
+              and a.startDate <= :date
+              and (a.endDate is null or a.endDate >= :date)
+            """)
+    List<Vehicle> findVehiclesDrivenBy(Long driverId, LocalDate date);
 }
