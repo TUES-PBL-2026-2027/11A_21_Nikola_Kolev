@@ -9,10 +9,13 @@ import static org.mockito.Mockito.when;
 
 import com.fleetkeeper.domain.Vehicle;
 import com.fleetkeeper.repository.VehicleRepository;
+import java.time.Clock;
+import java.time.LocalDate;
+import java.time.ZoneOffset;
+import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.AdditionalAnswers;
-import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 
@@ -20,6 +23,8 @@ import org.mockito.junit.jupiter.MockitoExtension;
 class VehicleServiceTest {
 
     private static final Long CURRENT_USER_ID = 1L;
+    private static final Long VEHICLE_ID = 2L;
+    private static final LocalDate TODAY = LocalDate.of(2027, 1, 15);
 
     @Mock
     private VehicleRepository vehicles;
@@ -27,8 +32,19 @@ class VehicleServiceTest {
     @Mock
     private AccessPolicy accessPolicy;
 
-    @InjectMocks
+    @Mock
+    private VehicleLookup vehicleLookup;
+
+    @Mock
+    private OpenAssignments openAssignments;
+
     private VehicleService vehicleService;
+
+    @BeforeEach
+    void setUp() {
+        Clock clock = Clock.fixed(TODAY.atStartOfDay().toInstant(ZoneOffset.UTC), ZoneOffset.UTC);
+        vehicleService = new VehicleService(vehicles, vehicleLookup, openAssignments, accessPolicy, clock);
+    }
 
     @Test
     void addsVehicleWithNormalizedRegistrationNumber() {
@@ -55,5 +71,16 @@ class VehicleServiceTest {
         assertThatThrownBy(() -> vehicleService.add(CURRENT_USER_ID, "CB1234AB", "Skoda", "Octavia"))
                 .isInstanceOf(ForbiddenException.class);
         verify(vehicles, never()).save(any());
+    }
+
+    @Test
+    void retiresVehicleAndClosesItsAssignments() {
+        Vehicle vehicle = new Vehicle("CB1234AB", "Skoda", "Octavia");
+        when(vehicleLookup.getActive(VEHICLE_ID)).thenReturn(vehicle);
+
+        vehicleService.retire(CURRENT_USER_ID, VEHICLE_ID);
+
+        assertThat(vehicle.isRetired()).isTrue();
+        verify(openAssignments).closeForVehicle(VEHICLE_ID, TODAY);
     }
 }

@@ -38,7 +38,7 @@ public class AssignmentService {
             throw new InvalidInputException("An assignment cannot end before it starts");
         }
 
-        Vehicle vehicle = vehicleLookup.get(vehicleId);
+        Vehicle vehicle = vehicleLookup.getActive(vehicleId);
         User driver = getActiveDriver(driverId);
         requireFreeVehicle(vehicleId, start, end);
         requiredDocuments.requireValid(vehicleId, laterOf(start, LocalDate.now(clock)));

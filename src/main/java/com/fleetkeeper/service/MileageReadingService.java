@@ -27,7 +27,7 @@ public class MileageReadingService {
 
     @Transactional
     public MileageReading record(Long currentUserId, Long vehicleId, int km) {
-        Vehicle vehicle = vehicleLookup.get(vehicleId);
+        Vehicle vehicle = vehicleLookup.getActive(vehicleId);
         User driver = vehicleAccessPolicy.requireCurrentDriver(currentUserId, vehicleId);
 
         readings.findFirstByVehicleIdOrderByRecordedOnDescIdDesc(vehicleId)

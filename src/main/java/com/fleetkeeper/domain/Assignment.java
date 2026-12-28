@@ -50,6 +50,17 @@ public class Assignment {
         return startsBeforeOtherEnds && endsAfterOtherStarts;
     }
 
+    public boolean startsAfter(LocalDate date) {
+        return startDate.isAfter(date);
+    }
+
+    public void endOn(LocalDate date) {
+        if (startsAfter(date)) {
+            throw new IllegalStateException("An assignment cannot end before it starts");
+        }
+        endDate = date;
+    }
+
     public Long getId() {
         return id;
     }

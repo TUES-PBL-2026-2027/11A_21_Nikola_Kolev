@@ -29,7 +29,7 @@ public class ServiceRecordService {
 
     @Transactional
     public ServiceRecord report(Long currentUserId, Long vehicleId, String description) {
-        Vehicle vehicle = vehicleLookup.get(vehicleId);
+        Vehicle vehicle = vehicleLookup.getActive(vehicleId);
         User driver = vehicleAccessPolicy.requireCurrentDriver(currentUserId, vehicleId);
         return serviceRecords.save(
                 new ServiceRecord(vehicle, driver, description.strip(), LocalDate.now(clock)));

@@ -11,6 +11,8 @@ public interface AssignmentRepository extends JpaRepository<Assignment, Long> {
 
     List<Assignment> findByVehicleId(Long vehicleId);
 
+    List<Assignment> findByDriverId(Long driverId);
+
     @Query("""
             select count(a) > 0
             from Assignment a
@@ -25,6 +27,7 @@ public interface AssignmentRepository extends JpaRepository<Assignment, Long> {
             select a.vehicle
             from Assignment a
             where a.driver.id = :driverId
+              and a.vehicle.retiredOn is null
               and a.startDate <= :date
               and (a.endDate is null or a.endDate >= :date)
             """)

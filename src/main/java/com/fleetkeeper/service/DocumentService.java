@@ -35,7 +35,7 @@ public class DocumentService {
     public Document add(Long currentUserId, Long vehicleId, NewDocument newDocument) {
         accessPolicy.requireManager(currentUserId);
 
-        Vehicle vehicle = vehicleLookup.get(vehicleId);
+        Vehicle vehicle = vehicleLookup.getActive(vehicleId);
         DocumentType type = documentTypes.findById(newDocument.documentTypeId())
                 .orElseThrow(() -> new NotFoundException(
                         "Document type " + newDocument.documentTypeId() + " does not exist"));

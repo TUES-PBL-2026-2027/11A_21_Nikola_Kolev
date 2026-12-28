@@ -17,4 +17,12 @@ public class VehicleLookup {
         return vehicles.findById(vehicleId)
                 .orElseThrow(() -> new NotFoundException("Vehicle " + vehicleId + " does not exist"));
     }
+
+    public Vehicle getActive(Long vehicleId) {
+        Vehicle vehicle = get(vehicleId);
+        if (vehicle.isRetired()) {
+            throw new ConflictException("Vehicle " + vehicleId + " is retired");
+        }
+        return vehicle;
+    }
 }

@@ -119,7 +119,7 @@ class AssignmentServiceTest {
     }
 
     private void givenVehicleAndUser(User user) {
-        when(vehicleLookup.get(VEHICLE_ID)).thenReturn(vehicle);
+        when(vehicleLookup.getActive(VEHICLE_ID)).thenReturn(vehicle);
         when(users.findById(DRIVER_ID)).thenReturn(Optional.of(user));
     }
 

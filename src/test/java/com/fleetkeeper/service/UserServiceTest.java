@@ -10,10 +10,14 @@ import static org.mockito.Mockito.when;
 import com.fleetkeeper.domain.Role;
 import com.fleetkeeper.domain.User;
 import com.fleetkeeper.repository.UserRepository;
+import java.time.Clock;
+import java.time.LocalDate;
+import java.time.ZoneOffset;
+import java.util.Optional;
+import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.AdditionalAnswers;
-import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 
@@ -21,6 +25,8 @@ import org.mockito.junit.jupiter.MockitoExtension;
 class UserServiceTest {
 
     private static final Long CURRENT_USER_ID = 1L;
+    private static final Long DRIVER_ID = 2L;
+    private static final LocalDate TODAY = LocalDate.of(2027, 1, 15);
 
     @Mock
     private UserRepository users;
@@ -28,8 +34,16 @@ class UserServiceTest {
     @Mock
     private AccessPolicy accessPolicy;
 
-    @InjectMocks
+    @Mock
+    private OpenAssignments openAssignments;
+
     private UserService userService;
+
+    @BeforeEach
+    void setUp() {
+        Clock clock = Clock.fixed(TODAY.atStartOfDay().toInstant(ZoneOffset.UTC), ZoneOffset.UTC);
+        userService = new UserService(users, openAssignments, accessPolicy, clock);
+    }
 
     @Test
     void addsUserWithNormalizedEmail() {
@@ -57,5 +71,22 @@ class UserServiceTest {
         assertThatThrownBy(() -> userService.add(CURRENT_USER_ID, "Ivan Petrov", "ivan@example.com", Role.DRIVER))
                 .isInstanceOf(ForbiddenException.class);
         verify(users, never()).save(any());
+    }
+
+    @Test
+    void deactivatesDriverAndClosesTheirAssignments() {
+        User driver = new User("Ivan Petrov", "ivan@example.com", Role.DRIVER);
+        when(users.findById(DRIVER_ID)).thenReturn(Optional.of(driver));
+
+        userService.deactivate(CURRENT_USER_ID, DRIVER_ID);
+
+        assertThat(driver.isActive()).isFalse();
+        verify(openAssignments).closeForDriver(DRIVER_ID, TODAY);
+    }
+
+    @Test
+    void managerCannotDeactivateThemselves() {
+        assertThatThrownBy(() -> userService.deactivate(CURRENT_USER_ID, CURRENT_USER_ID))
+                .isInstanceOf(ConflictException.class);
     }
 }

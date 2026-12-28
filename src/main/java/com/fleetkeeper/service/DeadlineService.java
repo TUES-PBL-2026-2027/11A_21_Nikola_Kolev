@@ -47,7 +47,7 @@ public class DeadlineService {
         User user = accessPolicy.requireActiveUser(currentUserId);
         LocalDate today = LocalDate.now(clock);
         List<Vehicle> visible = user.isManager()
-                ? vehicles.findAll()
+                ? vehicles.findByRetiredOnIsNull()
                 : assignments.findVehiclesDrivenBy(currentUserId, today);
 
         return visible.stream()

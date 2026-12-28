@@ -71,7 +71,7 @@ class DeadlineServiceTest {
     @Test
     void showsManagerOnlyDocumentsThatNeedAttention() {
         when(accessPolicy.requireActiveUser(USER_ID)).thenReturn(manager);
-        when(vehicles.findAll()).thenReturn(List.of(vehicle));
+        when(vehicles.findByRetiredOnIsNull()).thenReturn(List.of(vehicle));
         givenDocuments(
                 document("Vignette", DeadlineKind.DATE, new Deadline(TODAY.minusDays(1), null)),
                 document("Insurance", DeadlineKind.DATE, new Deadline(TODAY.plusYears(1), null)));
@@ -87,7 +87,7 @@ class DeadlineServiceTest {
     @Test
     void usesLatestMileageForServiceDeadlines() {
         when(accessPolicy.requireActiveUser(USER_ID)).thenReturn(manager);
-        when(vehicles.findAll()).thenReturn(List.of(vehicle));
+        when(vehicles.findByRetiredOnIsNull()).thenReturn(List.of(vehicle));
         when(readings.findFirstByVehicleIdOrderByRecordedOnDescIdDesc(any()))
                 .thenReturn(Optional.of(new MileageReading(vehicle, driver, 14_500, TODAY)));
         givenDocuments(document("Service", DeadlineKind.MILEAGE, new Deadline(null, 15_000)));
@@ -103,7 +103,7 @@ class DeadlineServiceTest {
         when(assignments.findVehiclesDrivenBy(USER_ID, TODAY)).thenReturn(List.of());
 
         assertThat(deadlineService.findExpiring(USER_ID)).isEmpty();
-        verify(vehicles, never()).findAll();
+        verify(vehicles, never()).findByRetiredOnIsNull();
     }
 
     private void givenDocuments(Document... newestFirst) {

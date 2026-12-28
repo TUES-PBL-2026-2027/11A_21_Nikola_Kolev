@@ -6,6 +6,7 @@ import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
 import jakarta.persistence.Table;
+import java.time.LocalDate;
 
 @Entity
 @Table(name = "vehicles")
@@ -24,6 +25,8 @@ public class Vehicle {
     @Column(nullable = false, length = 50)
     private String model;
 
+    private LocalDate retiredOn;
+
     // Required by JPA, which creates the object before filling its fields.
     protected Vehicle() {
     }
@@ -32,6 +35,17 @@ public class Vehicle {
         this.registrationNumber = registrationNumber;
         this.make = make;
         this.model = model;
+    }
+
+    public void retire(LocalDate date) {
+        if (isRetired()) {
+            throw new IllegalStateException("Vehicle is already retired");
+        }
+        retiredOn = date;
+    }
+
+    public boolean isRetired() {
+        return retiredOn != null;
     }
 
     public Long getId() {
