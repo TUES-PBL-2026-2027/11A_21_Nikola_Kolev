@@ -55,7 +55,8 @@ class DocumentServiceTest {
     @BeforeEach
     void setUp() {
         DeadlineRules rules = new DeadlineRules(List.of(new DateDeadlineRule()));
-        documentService = new DocumentService(documents, documentTypes, vehicles, rules, accessPolicy);
+        documentService = new DocumentService(
+                documents, documentTypes, new VehicleLookup(vehicles), rules, accessPolicy);
     }
 
     @Test
